@@ -1,5 +1,5 @@
 import express, { Request, Response, NextFunction } from 'express';
-import { createServer as createViteServer } from 'vite';
+
 import path from 'path';
 import fs from 'fs';
 import { fileURLToPath } from 'url';
@@ -362,9 +362,13 @@ const backupPassword = process.env.BACKUP_PASSWORD || 'Admin@77';
 
   const isProduction = process.env.NODE_ENV === 'production';
   if (!isProduction) {
-    const vite = await createViteServer({ server: { middlewareMode: true }, appType: 'spa' });
-    app.use(vite.middlewares);
-  }
+  const { createServer: createViteServer } = await import('vite');
+  const vite = await createViteServer({
+    server: { middlewareMode: true },
+    appType: 'spa'
+  });
+  app.use(vite.middlewares);
+}
   // In production Vercel serves Vite's dist/ assets as static files. The Express
   // function handles API routes only; vercel.json provides the SPA fallback.
   return app;
